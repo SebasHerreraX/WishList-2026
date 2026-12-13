@@ -163,14 +163,15 @@
         <div>
           <label for="person">¿Para quién es?</label>
           <select id="person" required>
-            <!-- EDITA AQUÍ LOS NOMBRES DE TU FAMILIA -->
             <option value="">Selecciona tu nombre...</option>
-            <option value="Mamá">Mamá</option>
-            <option value="Papá">Papá</option>
-            <option value="Hermano">Hermano</option>
-            <option value="Hermana">Hermana</option>
-            <option value="Abuela">Abuela</option>
-            <option value="Tío">Tío</option>
+            <option value="Julian">Julian</option>
+            <option value="Adrian">Adrian</option>
+            <option value="Ale">Ale</option>
+            <option value="Nataly">Nataly</option>
+            <option value="Francisco">Francisco</option>
+            <option value="Yesenia">Yesenia</option>
+            <option value="Mynor">Mynor</option>
+            <option value="Amarilis">Amarilis</option>
           </select>
         </div>
 
@@ -201,21 +202,18 @@
 
   <!-- Firebase SDK -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
     import {
       getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, serverTimestamp, query, orderBy
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 
-    // =========================================================================
-    // PEGA AQUÍ TU CONFIGURACIÓN DE FIREBASE (Project Settings -> Your Apps)
-    // =========================================================================
     const firebaseConfig = {
-      apiKey: "TU_API_KEY",
-      authDomain: "TU_PROYECTO.firebaseapp.com",
-      projectId: "TU_PROYECTO",
-      storageBucket: "TU_PROYECTO.appspot.com",
-      messagingSenderId: "000000000000",
-      appId: "1:000000000000:web:000000000000"
+      apiKey: "AIzaSyDwP-YlRsRf0Zj9Pcyr4QUM5kg9y9GYJm8",
+      authDomain: "wishlist2026-41ead.firebaseapp.com",
+      projectId: "wishlist2026-41ead",
+      storageBucket: "wishlist2026-41ead.firebasestorage.app",
+      messagingSenderId: "498389118191",
+      appId: "1:498389118191:web:ec7a5d4965384396dcbf1a"
     };
 
     const isConfigured = firebaseConfig.apiKey !== "TU_API_KEY";
@@ -228,7 +226,6 @@
     const filterBar = document.getElementById("filterBar");
     const personSelect = document.getElementById("person");
 
-    // Obtener nombres desde el <select>
     const familyMembers = Array.from(personSelect.options)
       .map(opt => opt.value)
       .filter(val => val !== "");
