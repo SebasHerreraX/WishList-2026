@@ -55,15 +55,28 @@
     header {
       text-align: center;
       margin-bottom: 24px;
-      padding: 18px 16px;
+      padding: 20px 16px;
       background: linear-gradient(135deg, #991b1b 0%, #b91c1c 55%, #166534 100%);
       color: #fff;
       border-radius: 16px;
       box-shadow: 0 6px 18px rgba(153, 27, 27, 0.14);
       border-bottom: 4px solid #fbbf24;
     }
-    header h1 { margin: 0 0 6px; font-size: 1.85rem; letter-spacing: -0.01em; }
-    header p { margin: 0; color: rgba(255, 255, 255, 0.92); font-size: 0.95rem; }
+    header h1 { margin: 0; font-size: 1.85rem; letter-spacing: -0.01em; }
+    header p { margin: 8px 0 0; color: rgba(255, 255, 255, 0.92); font-size: 0.95rem; }
+
+    .tip-banner {
+      background: #fefce8;
+      border: 1px solid #fde68a;
+      color: #854d0e;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
 
     .card {
       background: var(--card);
@@ -105,6 +118,17 @@
       transition: background 0.15s;
     }
     button:hover { background: var(--primary-hover); }
+
+    .feedback-msg {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+      font-size: 0.9rem;
+      display: none;
+    }
 
     .filter-bar {
       display: flex;
@@ -186,13 +210,18 @@
 
     <header>
       <h1>🎄 Wishlist Navideña Familiar</h1>
-      <p id="headerSubtitle">Selecciona tu nombre para ver y agregar tus ideas de regalo de Navidad.</p>
+      <p id="adminSubtitle" style="display: none;">Vista completa de regalos navideños de toda la familia.</p>
     </header>
+
+    <div class="tip-banner">
+      <span>✨</span>
+      <span>Por favor agrega <strong>mínimo 3 opciones</strong> de regalo (de una en una) para tener variedad al elegir.</span>
+    </div>
 
     <div class="card">
       <form id="wishForm" class="form-grid">
         <div>
-          <label for="person">¿Quién eres / para quién es?</label>
+          <label for="person">Tu nombre</label>
           <select id="person" required>
             <option value="">Selecciona tu nombre...</option>
             <option value="Julian">Julian</option>
@@ -222,9 +251,11 @@
         </div>
 
         <div class="full">
-          <button type="submit" style="width: 100%;">🎁 Agregar a mi lista navideña</button>
+          <button type="submit" style="width: 100%;">🎁 Enviar regalo a mi lista</button>
         </div>
       </form>
+
+      <div id="feedbackMsg" class="feedback-msg"></div>
     </div>
 
     <div class="filter-bar" id="filterBar"></div>
@@ -238,7 +269,7 @@
     } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 
     // CAMBIA ESTA CLAVE POR LA QUE TÚ QUIERAS
-    const ORGANIZER_PIN = "120125";
+    const ORGANIZER_PIN = "2026";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDwP-YlRsRf0Zj9Pcyr4QUM5kg9y9GYJm8",
@@ -254,14 +285,16 @@
 
     let wishes = [];
     let isAdmin = sessionStorage.getItem("wishlist_admin") === "true";
-    let currentFilter = isAdmin ? "Todos" : "";
+    let currentFilter = "Todos";
+    let sessionCountByPerson = {};
 
     const form = document.getElementById("wishForm");
     const listsContainer = document.getElementById("listsContainer");
     const filterBar = document.getElementById("filterBar");
     const personSelect = document.getElementById("person");
     const adminBtn = document.getElementById("adminToggleBtn");
-    const subtitle = document.getElementById("headerSubtitle");
+    const adminSubtitle = document.getElementById("adminSubtitle");
+    const feedbackMsg = document.getElementById("feedbackMsg");
 
     const familyMembers = Array.from(personSelect.options)
       .map(opt => opt.value)
@@ -273,42 +306,38 @@
       render();
     });
 
-    personSelect.addEventListener("change", () => {
-      if (!isAdmin) {
-        currentFilter = personSelect.value;
-        render();
-      }
-    });
-
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const chosenPerson = personSelect.value;
-      const newWish = {
+      const itemName = document.getElementById("item").value.trim();
+
+      await addDoc(collection(db, "wishlist"), {
         person: chosenPerson,
-        item: document.getElementById("item").value.trim(),
+        item: itemName,
         details: document.getElementById("details").value.trim(),
         link: document.getElementById("link").value.trim(),
         reserved: false,
         createdAt: serverTimestamp()
-      };
+      });
 
-      await addDoc(collection(db, "wishlist"), newWish);
+      sessionCountByPerson[chosenPerson] = (sessionCountByPerson[chosenPerson] || 0) + 1;
+      const count = sessionCountByPerson[chosenPerson];
+      const remaining = Math.max(0, 3 - count);
 
-      if (!isAdmin) {
-        currentFilter = chosenPerson;
-      }
+      feedbackMsg.style.display = "block";
+      feedbackMsg.innerHTML = remaining > 0
+        ? `✅ <strong>¡Listo, ${escapeHtml(chosenPerson)}!</strong> Se guardó "${escapeHtml(itemName)}". Llevas ${count} ${count === 1 ? 'opción' : 'opciones'} enviada${count === 1 ? '' : 's'} (agrega al menos ${remaining} más).`
+        : `🎄 <strong>¡Excelente, ${escapeHtml(chosenPerson)}!</strong> Se guardó "${escapeHtml(itemName)}". Ya enviaste ${count} opciones.`;
 
       document.getElementById("item").value = "";
       document.getElementById("details").value = "";
       document.getElementById("link").value = "";
-      render();
     });
 
     window.toggleAdminMode = () => {
       if (isAdmin) {
         isAdmin = false;
         sessionStorage.removeItem("wishlist_admin");
-        currentFilter = personSelect.value || "";
         render();
         return;
       }
@@ -330,6 +359,7 @@
     };
 
     window.removeWish = async (id) => {
+      if (!isAdmin) return;
       if (!confirm("¿Eliminar este regalo de la lista?")) return;
       await deleteDoc(doc(db, "wishlist", id));
     };
@@ -340,39 +370,26 @@
       render();
     };
 
-    function renderAdminUI() {
+    function render() {
       adminBtn.textContent = isAdmin ? "🔓 Modo Organizador (Activo)" : "🔒 Modo Organizador";
       adminBtn.classList.toggle("active", isAdmin);
-      subtitle.textContent = isAdmin
-        ? "Vista completa activada: puedes ver las listas de todos, apartar regalos de Navidad y administrar."
-        : "Selecciona tu nombre arriba para ver únicamente tu propia lista y agregar tus deseos navideños.";
-    }
+      adminSubtitle.style.display = isAdmin ? "block" : "none";
 
-    function renderFilters() {
+      // Si NO es organizador, no se muestra ninguna lista en pantalla
       if (!isAdmin) {
         filterBar.innerHTML = "";
+        listsContainer.innerHTML = "";
         return;
       }
+
       const filters = ["Todos", ...familyMembers];
       filterBar.innerHTML = filters.map(name => `
         <button class="filter-btn ${currentFilter === name ? 'active' : ''}" onclick="setFilter('${name}')">
           ${name}
         </button>
       `).join("");
-    }
 
-    function render() {
-      renderAdminUI();
-      renderFilters();
-
-      if (!isAdmin && !currentFilter) {
-        listsContainer.innerHTML = `<p style="color: var(--muted); text-align: center;">Selecciona tu nombre en el formulario para ver tu lista navideña.</p>`;
-        return;
-      }
-
-      const visibleMembers = isAdmin
-        ? (currentFilter === "Todos" ? familyMembers : [currentFilter])
-        : [currentFilter];
+      const visibleMembers = currentFilter === "Todos" ? familyMembers : [currentFilter];
 
       listsContainer.innerHTML = visibleMembers.map(member => {
         const memberWishes = wishes.filter(w => w.person === member);
@@ -385,9 +402,9 @@
               </span>
             </h2>
             ${memberWishes.length === 0
-              ? `<p style="color: var(--muted); font-size: 0.9rem;">Aún no hay regalos agregados.</p>`
+              ? `<p style="color: var(--muted); font-size: 0.9rem;">Aún no ha enviado regalos.</p>`
               : memberWishes.map(w => `
-                <div class="wish-item ${isAdmin && w.reserved ? 'reserved' : ''}">
+                <div class="wish-item ${w.reserved ? 'reserved' : ''}">
                   <div class="wish-info">
                     <h3>${escapeHtml(w.item)}</h3>
                     <div class="wish-meta">
@@ -397,11 +414,9 @@
                     </div>
                   </div>
                   <div class="actions">
-                    ${isAdmin ? `
-                      <button class="btn-reserve" onclick="toggleReserve('${w.id}', ${Boolean(w.reserved)})">
-                        ${w.reserved ? '✓ Apartado' : 'Apartar regalo'}
-                      </button>
-                    ` : ""}
+                    <button class="btn-reserve" onclick="toggleReserve('${w.id}', ${Boolean(w.reserved)})">
+                      ${w.reserved ? '✓ Apartado' : 'Apartar regalo'}
+                    </button>
                     <button class="btn-delete" title="Eliminar" onclick="removeWish('${w.id}')">✕</button>
                   </div>
                 </div>
