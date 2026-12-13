@@ -3,36 +3,76 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wishlist Familiar</title>
+  <title>Wishlist Navideña Familiar</title>
   <style>
     :root {
-      --bg: #f6f7f9;
+      --bg: #f7f4ef;
       --card: #ffffff;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --border: #e5e7eb;
-      --reserved-bg: #ecfdf5;
-      --reserved-text: #065f46;
+      --text: #1f2933;
+      --muted: #616e7c;
+      --primary: #b91c1c;
+      --primary-hover: #991b1b;
+      --pine: #166534;
+      --gold: #d97706;
+      --border: #e6dfd3;
+      --reserved-bg: #f0fdf4;
+      --reserved-text: #166534;
       --danger: #dc2626;
     }
 
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at top left, rgba(185, 28, 28, 0.06), transparent 40%),
+        radial-gradient(circle at top right, rgba(22, 101, 52, 0.07), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
     .container { max-width: 820px; margin: 0 auto; }
 
-    header { text-align: center; margin-bottom: 24px; }
-    header h1 { margin: 0 0 6px; font-size: 1.8rem; }
-    header p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+    .topbar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 8px;
+    }
+    .admin-btn {
+      background: #fff;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .admin-btn.active {
+      background: var(--pine);
+      color: #fff;
+      border-color: var(--pine);
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+      padding: 18px 16px;
+      background: linear-gradient(135deg, #991b1b 0%, #b91c1c 55%, #166534 100%);
+      color: #fff;
+      border-radius: 16px;
+      box-shadow: 0 6px 18px rgba(153, 27, 27, 0.14);
+      border-bottom: 4px solid #fbbf24;
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.85rem; letter-spacing: -0.01em; }
+    header p { margin: 0; color: rgba(255, 255, 255, 0.92); font-size: 0.95rem; }
 
     .card {
       background: var(--card);
       border: 1px solid var(--border);
+      border-top: 3px solid var(--pine);
       border-radius: 12px;
       padding: 20px;
       margin-bottom: 24px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      box-shadow: 0 2px 8px rgba(31, 41, 51, 0.04);
     }
 
     .form-grid {
@@ -42,7 +82,7 @@
     }
     .full { grid-column: 1 / -1; }
 
-    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; color: var(--text); }
     input, select, textarea {
       width: 100%;
       padding: 10px 12px;
@@ -79,7 +119,7 @@
       padding: 6px 14px;
       font-size: 0.85rem;
     }
-    .filter-btn.active { background: var(--text); color: #fff; border-color: var(--text); }
+    .filter-btn.active { background: var(--pine); color: #fff; border-color: var(--pine); }
 
     .person-section { margin-bottom: 24px; }
     .person-title {
@@ -95,6 +135,7 @@
     .wish-item {
       background: var(--card);
       border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
       border-radius: 10px;
       padding: 14px 16px;
       margin-bottom: 10px;
@@ -103,10 +144,10 @@
       align-items: center;
       gap: 12px;
     }
-    .wish-item.reserved { background: var(--reserved-bg); border-color: #a7f3d0; }
+    .wish-item.reserved { background: var(--reserved-bg); border-color: #bbf7d0; border-left-color: var(--pine); }
     .wish-info h3 { margin: 0 0 4px; font-size: 1rem; }
     .wish-meta { font-size: 0.85rem; color: var(--muted); }
-    .wish-meta a { color: var(--primary); text-decoration: none; font-weight: 500; }
+    .wish-meta a { color: var(--pine); text-decoration: none; font-weight: 600; }
     .wish-meta a:hover { text-decoration: underline; }
 
     .actions { display: flex; gap: 8px; flex-shrink: 0; }
@@ -130,16 +171,6 @@
     }
     .btn-delete:hover { background: #fee2e2; }
 
-    .alert {
-      background: #fef3c7;
-      color: #92400e;
-      padding: 12px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      margin-bottom: 16px;
-      display: none;
-    }
-
     @media (max-width: 600px) {
       .form-grid { grid-template-columns: 1fr; }
       .wish-item { flex-direction: column; align-items: flex-start; }
@@ -149,19 +180,19 @@
 </head>
 <body>
   <div class="container">
-    <header>
-      <h1>🎁 Lista de Deseos Familiar</h1>
-      <p>Agrega tus ideas de regalo con talla, color o link para que sea más fácil elegir.</p>
-    </header>
-
-    <div id="configWarning" class="alert">
-      ⚠️ <strong>Modo prueba local:</strong> Aún no has pegado tu configuración de Firebase. Los datos solo se guardarán en este navegador hasta que conectes Firebase.
+    <div class="topbar">
+      <button id="adminToggleBtn" class="admin-btn" onclick="toggleAdminMode()">🔒 Modo Organizador</button>
     </div>
+
+    <header>
+      <h1>🎄 Wishlist Navideña Familiar</h1>
+      <p id="headerSubtitle">Selecciona tu nombre para ver y agregar tus ideas de regalo de Navidad.</p>
+    </header>
 
     <div class="card">
       <form id="wishForm" class="form-grid">
         <div>
-          <label for="person">¿Para quién es?</label>
+          <label for="person">¿Quién eres / para quién es?</label>
           <select id="person" required>
             <option value="">Selecciona tu nombre...</option>
             <option value="Julian">Julian</option>
@@ -176,13 +207,13 @@
         </div>
 
         <div>
-          <label for="item">¿Qué te gustaría recibir?</label>
-          <input type="text" id="item" placeholder="Ej. Tenis blancos, libro, cafetera..." required />
+          <label for="item">¿Qué regalo te gustaría en Navidad?</label>
+          <input type="text" id="item" placeholder="Ej. Suéter, tenis, libro, audífonos..." required />
         </div>
 
         <div>
           <label for="details">Talla / Color / Detalles</label>
-          <input type="text" id="details" placeholder="Ej. Talla M, color azul marino" />
+          <input type="text" id="details" placeholder="Ej. Talla M, color vino o verde" />
         </div>
 
         <div>
@@ -191,7 +222,7 @@
         </div>
 
         <div class="full">
-          <button type="submit" style="width: 100%;">+ Agregar a mi lista</button>
+          <button type="submit" style="width: 100%;">🎁 Agregar a mi lista navideña</button>
         </div>
       </form>
     </div>
@@ -200,12 +231,14 @@
     <div id="listsContainer"></div>
   </div>
 
-  <!-- Firebase SDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
     import {
       getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, serverTimestamp, query, orderBy
     } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+    // CAMBIA ESTA CLAVE POR LA QUE TÚ QUIERAS
+    const ORGANIZER_PIN = "120125";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDwP-YlRsRf0Zj9Pcyr4QUM5kg9y9GYJm8",
@@ -216,86 +249,110 @@
       appId: "1:498389118191:web:ec7a5d4965384396dcbf1a"
     };
 
-    const isConfigured = firebaseConfig.apiKey !== "TU_API_KEY";
-    let db = null;
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
     let wishes = [];
-    let currentFilter = "Todos";
+    let isAdmin = sessionStorage.getItem("wishlist_admin") === "true";
+    let currentFilter = isAdmin ? "Todos" : "";
 
     const form = document.getElementById("wishForm");
     const listsContainer = document.getElementById("listsContainer");
     const filterBar = document.getElementById("filterBar");
     const personSelect = document.getElementById("person");
+    const adminBtn = document.getElementById("adminToggleBtn");
+    const subtitle = document.getElementById("headerSubtitle");
 
     const familyMembers = Array.from(personSelect.options)
       .map(opt => opt.value)
       .filter(val => val !== "");
 
-    if (isConfigured) {
-      const app = initializeApp(firebaseConfig);
-      db = getFirestore(app);
-      const q = query(collection(db, "wishlist"), orderBy("createdAt", "desc"));
-      onSnapshot(q, (snapshot) => {
-        wishes = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-        render();
-      });
-    } else {
-      document.getElementById("configWarning").style.display = "block";
-      wishes = JSON.parse(localStorage.getItem("family_wishlist_demo") || "[]");
+    const q = query(collection(db, "wishlist"), orderBy("createdAt", "desc"));
+    onSnapshot(q, (snapshot) => {
+      wishes = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
       render();
-    }
+    });
+
+    personSelect.addEventListener("change", () => {
+      if (!isAdmin) {
+        currentFilter = personSelect.value;
+        render();
+      }
+    });
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      const chosenPerson = personSelect.value;
       const newWish = {
-        person: document.getElementById("person").value,
+        person: chosenPerson,
         item: document.getElementById("item").value.trim(),
         details: document.getElementById("details").value.trim(),
         link: document.getElementById("link").value.trim(),
         reserved: false,
-        createdAt: isConfigured ? serverTimestamp() : Date.now()
+        createdAt: serverTimestamp()
       };
 
-      if (isConfigured) {
-        await addDoc(collection(db, "wishlist"), newWish);
-      } else {
-        newWish.id = String(Date.now());
-        wishes.unshift(newWish);
-        localStorage.setItem("family_wishlist_demo", JSON.stringify(wishes));
-        render();
+      await addDoc(collection(db, "wishlist"), newWish);
+
+      if (!isAdmin) {
+        currentFilter = chosenPerson;
       }
 
       document.getElementById("item").value = "";
       document.getElementById("details").value = "";
       document.getElementById("link").value = "";
+      render();
     });
 
-    window.toggleReserve = async (id, currentStatus) => {
-      if (isConfigured) {
-        await updateDoc(doc(db, "wishlist", id), { reserved: !currentStatus });
-      } else {
-        wishes = wishes.map(w => w.id === id ? { ...w, reserved: !currentStatus } : w);
-        localStorage.setItem("family_wishlist_demo", JSON.stringify(wishes));
+    window.toggleAdminMode = () => {
+      if (isAdmin) {
+        isAdmin = false;
+        sessionStorage.removeItem("wishlist_admin");
+        currentFilter = personSelect.value || "";
         render();
+        return;
       }
+
+      const pin = prompt("Ingresa la clave de organizador:");
+      if (pin === ORGANIZER_PIN) {
+        isAdmin = true;
+        sessionStorage.setItem("wishlist_admin", "true");
+        currentFilter = "Todos";
+        render();
+      } else if (pin !== null) {
+        alert("Clave incorrecta.");
+      }
+    };
+
+    window.toggleReserve = async (id, currentStatus) => {
+      if (!isAdmin) return;
+      await updateDoc(doc(db, "wishlist", id), { reserved: !currentStatus });
     };
 
     window.removeWish = async (id) => {
       if (!confirm("¿Eliminar este regalo de la lista?")) return;
-      if (isConfigured) {
-        await deleteDoc(doc(db, "wishlist", id));
-      } else {
-        wishes = wishes.filter(w => w.id !== id);
-        localStorage.setItem("family_wishlist_demo", JSON.stringify(wishes));
-        render();
-      }
+      await deleteDoc(doc(db, "wishlist", id));
     };
 
     window.setFilter = (name) => {
+      if (!isAdmin) return;
       currentFilter = name;
       render();
     };
 
+    function renderAdminUI() {
+      adminBtn.textContent = isAdmin ? "🔓 Modo Organizador (Activo)" : "🔒 Modo Organizador";
+      adminBtn.classList.toggle("active", isAdmin);
+      subtitle.textContent = isAdmin
+        ? "Vista completa activada: puedes ver las listas de todos, apartar regalos de Navidad y administrar."
+        : "Selecciona tu nombre arriba para ver únicamente tu propia lista y agregar tus deseos navideños.";
+    }
+
     function renderFilters() {
+      if (!isAdmin) {
+        filterBar.innerHTML = "";
+        return;
+      }
       const filters = ["Todos", ...familyMembers];
       filterBar.innerHTML = filters.map(name => `
         <button class="filter-btn ${currentFilter === name ? 'active' : ''}" onclick="setFilter('${name}')">
@@ -305,23 +362,32 @@
     }
 
     function render() {
+      renderAdminUI();
       renderFilters();
-      const visibleMembers = currentFilter === "Todos" ? familyMembers : [currentFilter];
+
+      if (!isAdmin && !currentFilter) {
+        listsContainer.innerHTML = `<p style="color: var(--muted); text-align: center;">Selecciona tu nombre en el formulario para ver tu lista navideña.</p>`;
+        return;
+      }
+
+      const visibleMembers = isAdmin
+        ? (currentFilter === "Todos" ? familyMembers : [currentFilter])
+        : [currentFilter];
 
       listsContainer.innerHTML = visibleMembers.map(member => {
         const memberWishes = wishes.filter(w => w.person === member);
         return `
           <div class="person-section">
             <h2 class="person-title">
-              <span>${member}</span>
+              <span>🎄 ${member}</span>
               <span style="font-size: 0.85rem; color: var(--muted); font-weight: normal;">
                 ${memberWishes.length} ${memberWishes.length === 1 ? 'deseo' : 'deseos'}
               </span>
             </h2>
             ${memberWishes.length === 0
-              ? `<p style="color: var(--muted); font-size: 0.9rem;">Aún no ha agregado regalos.</p>`
+              ? `<p style="color: var(--muted); font-size: 0.9rem;">Aún no hay regalos agregados.</p>`
               : memberWishes.map(w => `
-                <div class="wish-item ${w.reserved ? 'reserved' : ''}">
+                <div class="wish-item ${isAdmin && w.reserved ? 'reserved' : ''}">
                   <div class="wish-info">
                     <h3>${escapeHtml(w.item)}</h3>
                     <div class="wish-meta">
@@ -331,9 +397,11 @@
                     </div>
                   </div>
                   <div class="actions">
-                    <button class="btn-reserve" onclick="toggleReserve('${w.id}', ${w.reserved})">
-                      ${w.reserved ? '✓ Apartado' : 'Apartar regalo'}
-                    </button>
+                    ${isAdmin ? `
+                      <button class="btn-reserve" onclick="toggleReserve('${w.id}', ${Boolean(w.reserved)})">
+                        ${w.reserved ? '✓ Apartado' : 'Apartar regalo'}
+                      </button>
+                    ` : ""}
                     <button class="btn-delete" title="Eliminar" onclick="removeWish('${w.id}')">✕</button>
                   </div>
                 </div>
